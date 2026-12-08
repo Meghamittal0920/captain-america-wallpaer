@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captain America · Worthy Reveal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; background:#04060c; overflow:hidden; }
+  :root { --jp:'Shippori Mincho B1','Yu Mincho','Hiragino Mincho ProN','MS Mincho',serif; }
+  .hero { position:relative; width:100vw; height:100vh; overflow:hidden; cursor:none; }
+  .hero::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:4px; z-index:20;
+    background:linear-gradient(90deg, transparent, #e0283f, #ffffff, #3d7bff, transparent);
+  }
+  .hero-canvas { position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0; will-change:transform; }
+  .content { position:absolute; inset:0; z-index:10; pointer-events:none; }
+
+  /* ---- title: bottom centre ---- */
+  .logo {
+    position:absolute; bottom:30px; left:50%; transform:translateX(-50%); z-index:15;
+    text-align:center; pointer-events:none; white-space:nowrap;
+  }
+  .logo .jp {
+    font-family:var(--jp); font-weight:800; font-size:14px; letter-spacing:.8em; padding-left:.8em;
+    color:#ff4d61; text-shadow:0 0 12px rgba(0,0,0,.9); margin-bottom:6px;
+  }
+  .logo .op {
+    font-family:var(--jp); font-weight:800; font-size:56px; line-height:1.1;
+    letter-spacing:0.12em; padding-left:0.12em; text-transform:uppercase;
+    background:linear-gradient(180deg,#fff 30%,#c9d6e6 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 3px 0 #b3001a) drop-shadow(0 2px 18px rgba(0,0,0,.85));
+  }
+  .logo .tag {
+    margin-top:8px; font-family:'Bebas Neue',sans-serif; font-size:15px;
+    letter-spacing:0.5em; color:#fff; text-shadow:0 0 8px rgba(0,0,0,0.8);
+    padding-left:0.5em;
+  }
+
+  /* ---- right block ---- */
+  .right {
+    position:absolute; top:50%; right:64px; transform:translateY(-50%);
+    width:380px; text-align:right; display:flex; flex-direction:column; gap:14px; align-items:flex-end;
+  }
+  .eyebrow {
+    font-family:'Bebas Neue',sans-serif; font-size:15px; letter-spacing:0.35em;
+    text-transform:uppercase; color:#7fc4ff; position:relative;
+  }
+  .eyebrow .jp { font-family:var(--jp); font-weight:600; letter-spacing:.25em; margin-right:.8em; color:#cfe8ff; }
+  .title {
+    font-family:var(--jp); font-weight:800; font-size:58px; line-height:1.08; color:#fff;
+    text-transform:uppercase; letter-spacing:0.06em;
+    text-shadow:3px 3px 0 #1c4fb8, 0 0 16px rgba(90,170,255,0.45), 0 2px 18px rgba(0,0,0,0.8);
+  }
+  .desc {
+    font-family:var(--jp); font-weight:600; font-size:15px;
+    line-height:1.9; color:rgba(255,255,255,0.85); text-shadow:0 1px 10px rgba(0,0,0,0.85);
+  }
+  .stats { display:flex; gap:22px; font-family:'Bebas Neue',sans-serif; letter-spacing:.2em; font-size:13px; color:rgba(255,255,255,.7); }
+  .stats b { display:block; font-size:24px; letter-spacing:.05em; color:#fff; font-weight:400; }
+
+  .hint {
+    position:absolute; left:50%; top:22px; transform:translateX(-50%); z-index:16;
+    font-family:'Bebas Neue',sans-serif; letter-spacing:0.25em; font-size:14px; color:#fff;
+    background:rgba(0,0,0,0.45); padding:8px 18px; border-radius:999px; pointer-events:none;
+    transition:opacity .5s; white-space:nowrap;
+  }
+  @media (max-width:680px){
+    .logo .op{font-size:30px;} .logo .tag{font-size:11px; letter-spacing:0.3em;}
+    .right{right:22px; width:58%;}
+    .title{font-size:32px;} .desc{font-size:13px;}
+  }
+</style>
+</head>
+<body>
+<div class="hero" id="hero">
+  <canvas class="hero-canvas" id="cv"></canvas>
+
+  <div class="logo">
+    <div class="jp">キャプテン・アメリカ</div>
+    <div class="op">Captain America</div>
+    <div class="tag">THE&nbsp;&nbsp;FIRST&nbsp;&nbsp;AVENGER &nbsp;&middot;&nbsp; WORTHY</div>
+  </div>
+
+  <div class="content">
+    <div class="right">
+      <span class="eyebrow"><span class="jp">雷神の槌</span>Worthy of Mjolnir</span>
+      <h1 class="title">Steve<br>Rogers</h1>
+      <p class="desc">A kid from Brooklyn who never backed down. When the storm came, the hammer answered to him, because the heart was always the weapon.</p>
+      <div class="stats"><span><b>1941</b>Brooklyn</span><span><b>Shield</b>Vibranium</span><span><b>Hammer</b>Worthy</span></div>
+    </div>
+  </div>
+
+  <div class="hint" id="hint">&#9656; MOVE TO REVEAL &middot; CLICK FOR THUNDER &#9666;</div>
+</div>
+
+<script>
+(function(){
+  const hero=document.getElementById('hero');
+  const canvas=document.getElementById('cv');
+  const ctx=canvas.getContext('2d');
+  const hint=document.getElementById('hint');
+  const DPR=Math.min(window.devicePixelRatio||1,2);
+
+  const TRAIL_LENGTH=60;
+  let HEAD_RADIUS=190;
+  const OVERLAY='rgba(0,0,0,0.42)';
+
+  // ---- Steve (back photo) is zoomed out so his face lines up with Cap's ----
+  const STEVE_SCALE=0.8;
+  const STEVE_EYES=[0.505,0.21], CAP_EYES=[0.485,0.22];
+  // ---- cap.jpg landmarks (image space 0..1) ----
+  const HAMMER=[[0.285,0.07],[0.405,0.085],[0.40,0.21],[0.28,0.195]];
+  const BLUE=[90,196,255], HOT=[215,240,255], WHITE=[255,255,255], GREEN=[110,255,150];
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const mouse={x:-9999,y:-9999};
+  const smooth={x:-9999,y:-9999};
+  let trail=[];
+
+  const bottom=new Image();
+  const top=new Image();
+  bottom.src='assets/cap.jpg';    // Captain America with Mjolnir and the shield (at rest)
+  top.src='assets/steve.jpg';     // Steve Rogers in green lightning (revealed)
+
+  const off=document.createElement('canvas');
+  const offc=off.getContext('2d');
+  const steveLayer=document.createElement('canvas');  // aligned back photo
+  const capLayer=document.createElement('canvas');    // cap.jpg with Thor's cold storm grade
+  const capLit=document.createElement('canvas');      // cap.jpg tinted blue, added on lightning flashes
+  const mist=document.createElement('canvas');        // tileable storm-cloud noise
+  let capRect=[0,0,1,1];
+
+  function cover(img,cw,ch){
+    const ir=img.width/img.height, cr=cw/ch;
+    let w,h,x,y;
+    if(ir>cr){ h=ch; w=ch*ir; x=(cw-w)/2; y=0; }
+    else { w=cw; h=cw/ir; x=0; y=(ch-h)/2; }
+    return [x,y,w,h];
+  }
+  const capPt=(u,v)=>[capRect[0]+u*capRect[2], capRect[1]+v*capRect[3]];
+  function layer(cv,w,h){ cv.width=w*DPR; cv.height=h*DPR; const c=cv.getContext('2d'); c.setTransform(DPR,0,0,DPR,0,0); return c; }
+
+  function buildCap(w,h){
+    let c=layer(capLayer,w,h);
+    c.filter='saturate(0.82) contrast(1.06)';
+    c.drawImage(bottom,...capRect);
+    c.filter='none';
+    c.globalCompositeOperation='multiply';
+    c.fillStyle='rgb(206,228,255)'; c.fillRect(0,0,w,h);          // cold storm grade
+    c.globalCompositeOperation='screen';
+    c.fillStyle='rgba(20,40,70,0.35)'; c.fillRect(0,0,w,h);
+    c=layer(capLit,w,h);
+    c.drawImage(bottom,...capRect);
+    c.globalCompositeOperation='multiply';
+    c.fillStyle='rgb('+BLUE.join(',')+')'; c.fillRect(0,0,w,h);
+  }
+  function buildMist(){
+    // periodic value-noise fbm; alpha fades toward the bottom (clouds hang at the top)
+    const MW=256, MH=96; mist.width=MW; mist.height=MH;
+    const c=mist.getContext('2d'), d=c.createImageData(MW,MH);
+    const rnd={}; const hsh=(i,j,p)=>{ const k=(((i%p)+p)%p)+','+j; return rnd[k]??(rnd[k]=Math.random()); };
+    const vn=(x,y,p)=>{ const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+      const a=hsh(i,j,p),b=hsh(i+1,j,p),cc=hsh(i,j+1,p),dd=hsh(i+1,j+1,p);
+      return a+(b-a)*sx+(cc-a)*sy+(a-b-cc+dd)*sx*sy; };
+    for(let y=0;y<MH;y++) for(let x=0;x<MW;x++){
+      let s=0,amp=.5,f=1;
+      for(let o=0;o<4;o++){ s+=amp*vn(x/MW*6*f,y/MH*2.2*f+o*7,6*f); amp*=.5; f*=2; }
+      const a=Math.max(0,s-.35)*1.6*Math.pow(1-y/MH,1.3);
+      const p=(y*MW+x)*4; d.data[p]=150; d.data[p+1]=180; d.data[p+2]=220; d.data[p+3]=Math.min(255,a*255);
+    }
+    c.putImageData(d,0,0);
+  }
+  function buildSteve(w,h){
+    const s=layer(steveLayer,w,h);
+    const c=cover(top,w,h);
+    s.filter='blur(28px) brightness(0.55)';
+    s.drawImage(top,c[0]-40,c[1]-40,c[2]+80,c[3]+80);
+    s.filter='none';
+    const sw=capRect[2]*STEVE_SCALE, sh=capRect[3]*STEVE_SCALE;
+    const [ex,ey]=capPt(CAP_EYES[0],CAP_EYES[1]);
+    const sx=ex-STEVE_EYES[0]*sw, sy=ey-STEVE_EYES[1]*sh;
+    const t=document.createElement('canvas'); t.width=Math.ceil(sw); t.height=Math.ceil(sh);
+    const tc=t.getContext('2d');
+    tc.drawImage(top,0,0,sw,sh);
+    tc.globalCompositeOperation='destination-in';
+    const f=0.07;
+    let g=tc.createLinearGradient(0,0,sw,0);
+    g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(f,'#000'); g.addColorStop(1-f,'#000'); g.addColorStop(1,'rgba(0,0,0,0)');
+    tc.fillStyle=g; tc.fillRect(0,0,sw,sh);
+    g=tc.createLinearGradient(0,0,0,sh);
+    g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(f*1.4,'#000'); g.addColorStop(1-f*1.4,'#000'); g.addColorStop(1,'rgba(0,0,0,0)');
+    tc.fillStyle=g; tc.fillRect(0,0,sw,sh);
+    s.drawImage(t,sx,sy,sw,sh);
+  }
+
+  let W=0,H=0;
+  function resize(){
+    const w=hero.offsetWidth,h=hero.offsetHeight; W=w; H=h;
+    canvas.width=w*DPR; canvas.height=h*DPR;
+    off.width=w*DPR; off.height=h*DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    offc.setTransform(DPR,0,0,DPR,0,0);
+    HEAD_RADIUS=Math.max(130,Math.min(w,h)*0.24);
+    capRect=cover(bottom,w,h);
+    // zoom the front photo in a little, anchored near Cap's face so Mjolnir stays in frame
+    const ZOOM=1.1, ax=capRect[0]+capRect[2]*.5, ay=capRect[1]+capRect[3]*.3;
+    capRect=[ax-(ax-capRect[0])*ZOOM, ay-(ay-capRect[1])*ZOOM, capRect[2]*ZOOM, capRect[3]*ZOOM];
+    buildCap(w,h); buildSteve(w,h); seedDust(); seedRain();
+  }
+
+  hero.addEventListener('mousemove',function(e){
+    const r=hero.getBoundingClientRect();
+    mouse.x=e.clientX-r.left; mouse.y=e.clientY-r.top;
+    hint.style.opacity=0;
+  });
+  hero.addEventListener('touchmove',function(e){
+    const r=hero.getBoundingClientRect(); const t=e.touches[0];
+    mouse.x=t.clientX-r.left; mouse.y=t.clientY-r.top;
+    hint.style.opacity=0;
+  },{passive:true});
+  hero.addEventListener('pointerdown',function(e){
+    const r=hero.getBoundingClientRect();
+    thunder(e.clientX-r.left, e.clientY-r.top);
+  });
+
+  // ================= lightning =================
+  const bolts=[];
+  const rgb=(c,a)=>'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+a+')';
+  const mix3=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  function jag(x1,y1,x2,y2,rough){
+    let pts=[[x1,y1],[x2,y2]];
+    const len=Math.hypot(x2-x1,y2-y1); let disp=len*rough;
+    const iters=len>500?6:len>160?5:4;
+    for(let it=0;it<iters;it++){
+      const out=[pts[0]];
+      for(let i=1;i<pts.length;i++){
+        const [ax,ay]=pts[i-1],[bx,by]=pts[i];
+        const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1,o=(Math.random()-.5)*disp;
+        out.push([(ax+bx)/2-dy/L*o,(ay+by)/2+dx/L*o],pts[i]);
+      }
+      pts=out; disp*=.52;
+    }
+    return pts;
+  }
+  function bolt(x1,y1,x2,y2,o){
+    o=o||{};
+    const width=o.width||2.4, depth=o.depth==null?2:o.depth, rough=o.rough||.3;
+    const tiers=new Map();
+    (function grow(ax,ay,bx,by,w,d){
+      const pts=jag(ax,ay,bx,by,rough);
+      let p=tiers.get(w); if(!p) tiers.set(w,p=new Path2D());
+      p.moveTo(pts[0][0],pts[0][1]);
+      for(let j=1;j<pts.length;j++) p.lineTo(pts[j][0],pts[j][1]);
+      if(d<=0) return;
+      const n=Math.random()*3+(d>1?2:1)|0;
+      for(let k=0;k<n;k++){
+        const i=(Math.random()*pts.length*.8)|0,[sx,sy]=pts[i];
+        const ang=Math.atan2(by-ay,bx-ax)+(Math.random()-.5)*1.6;
+        const len=Math.hypot(bx-ax,by-ay)*(.15+Math.random()*.3);
+        grow(sx,sy,sx+Math.cos(ang)*len,sy+Math.sin(ang)*len,w*.5,d-1);
+      }
+    })(x1,y1,x2,y2,width,depth);
+    if(bolts.length>=40) bolts.shift();
+    bolts.push({tiers:[...tiers],life:0,max:o.life||.45,col:o.col||BLUE,flick:Math.random()*10});
+  }
+  function drawBolts(dt){
+    ctx.globalCompositeOperation='lighter';
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    for(let i=bolts.length-1;i>=0;i--){
+      const b=bolts[i]; b.life+=dt;
+      const p=b.life/b.max;
+      if(p>=1){ bolts.splice(i,1); continue; }
+      const fl=(1-p*p)*(Math.sin(b.life*75+b.flick)>-.35?1:.3);
+      for(const [w,pth] of b.tiers){
+        ctx.strokeStyle=rgb(b.col,.07*fl); ctx.lineWidth=w*10; ctx.stroke(pth);
+        ctx.strokeStyle=rgb(b.col,.26*fl); ctx.lineWidth=w*3.5; ctx.stroke(pth);
+        ctx.strokeStyle=rgb(mix3(b.col,WHITE,.8),.95*fl); ctx.lineWidth=w; ctx.stroke(pth);
+      }
+    }
+    ctx.globalCompositeOperation='source-over';
+  }
+  function hammerPoint(spread){
+    const s=.5+(Math.random()-.5)*spread, t=.5+(Math.random()-.5)*spread;
+    const [a,b,c,d]=HAMMER;
+    const tx=a[0]+(b[0]-a[0])*s, ty=a[1]+(b[1]-a[1])*s;
+    const bx=d[0]+(c[0]-d[0])*s, by=d[1]+(c[1]-d[1])*s;
+    return capPt(tx+(bx-tx)*t, ty+(by-ty)*t);
+  }
+  function sidePoint(){   // where sky strikes land: the outer thirds, away from Cap
+    const left=Math.random()<.5;
+    return [W*(left?.03+Math.random()*.25:.68+Math.random()*.3), H*(.45+Math.random()*.45)];
+  }
+
+  // ================= glyph rain (falling katakana) =================
+  const GLYPHS=('アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン'+
+                '雷盾星勇気自由正義希望魂力').split('');
+  const G=18;                         // glyph cell size (px)
+  let rain=[];
+  const pick=()=>GLYPHS[Math.random()*GLYPHS.length|0];
+  function newDrop(c,init){
+    const rows=Math.ceil(H/G)+1;
+    return { c, y:init?Math.random()*rows*1.6-rows*.6:-Math.random()*rows*.8, v:5+Math.random()*11,
+             len:6+(Math.random()*18|0), on:Math.random()<.42, chars:Array.from({length:rows+30},pick) };
+  }
+  function seedRain(){
+    const cols=Math.ceil(W/G);
+    rain=reduced?[]:Array.from({length:cols},(_,c)=>newDrop(c,true));
+  }
+  function drawRain(dt,storm){
+    if(!rain.length) return;
+    const rows=Math.ceil(H/G)+1;
+    const col=mix3(BLUE,GREEN,storm);
+    ctx.font='600 '+(G-3)+'px "Shippori Mincho B1","Yu Mincho","MS Gothic",monospace';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.globalCompositeOperation='lighter';
+    for(const d of rain){
+      d.y+=d.v*dt*(1+storm*.8);
+      if(d.y-d.len>rows){ Object.assign(d,newDrop(d.c,false)); continue; }
+      if(!d.on) continue;
+      if(Math.random()<.06) d.chars[Math.random()*d.chars.length|0]=pick();   // flicker
+      const x=d.c*G+G/2, head=Math.floor(d.y);
+      // keep the rain off the centre figure and away from the text block on the right
+      let colA=Math.min(1,Math.max(.15,Math.abs(x-W*.47)/(W*.2)));
+      if(x>W-480) colA*=.35;
+      for(let k=0;k<d.len;k++){
+        const r=head-k; if(r<0||r>=rows) continue;
+        const y=r*G+G/2;
+        let a=(k===0?.75:(1-k/d.len)*.32)*colA;
+        const dx=x-smooth.x, dy=y-smooth.y;
+        if(dx*dx+dy*dy<HEAD_RADIUS*HEAD_RADIUS) a*=.25;
+        ctx.fillStyle=k===0?rgb(HOT,a):rgb(col,a*(.75+flash*.6));
+        ctx.fillText(d.chars[r%d.chars.length],x,y);
+      }
+    }
+    ctx.globalCompositeOperation='source-over';
+  }
+
+  // ================= storm dust =================
+  let dust=[];
+  function seedDust(){
+    const N=reduced?0:(W<640?30:80);
+    dust=Array.from({length:N},()=>({x:Math.random()*W,y:Math.random()*H,vx:0,vy:-(8+Math.random()*22),r:.5+Math.random()*1.7,ph:Math.random()*6.28}));
+  }
+  function drawDust(t,dt){
+    ctx.globalCompositeOperation='lighter';
+    for(const p of dust){
+      p.vx+=Math.sin(t*.0011+p.ph)*8*dt;
+      const dx=smooth.x-p.x, dy=smooth.y-p.y, d=Math.hypot(dx,dy)+1;
+      if(d<160){ p.vx-=dx/d*90*dt; p.vy-=dy/d*90*dt; }
+      p.vx*=.97; p.vy=p.vy*.97-14*dt;
+      p.x+=p.vx*dt; p.y+=p.vy*dt;
+      if(p.y<-10||p.x<-20||p.x>W+20){ p.x=Math.random()*W; p.y=H+10; p.vx=0; p.vy=-(8+Math.random()*22); }
+      ctx.fillStyle=rgb([150,205,255],(.2+.5*Math.abs(Math.sin(t*.003+p.ph)))*(.6+flash));
+      ctx.fillRect(p.x,p.y,p.r*1.5,p.r*1.5);
+    }
+    ctx.globalCompositeOperation='source-over';
+  }
+
+  // ================= flash + shake =================
+  let flash=0, flashX=0, flashY=0, shake=0;
+  const flashes=[];
+  function lightUp(x,y,p){ flashX=x; flashY=y; const n=performance.now(); flashes.push([n,p],[n+70,p*.5],[n+150+Math.random()*80,p*.75]); }
+
+  // ================= one click: thunder cuts to the back photo =================
+  // A bolt cracks the screen top to bottom, the photo tears open along it,
+  // then snaps shut along the same crack.
+  const T_IN=.6, T_HOLD=2.4, T_OUT=.65;
+  let surgeT0=-1e9, stormNext=0, seam=null, seamMax=1, shutFired=true;
+  const easeOut=t=>1-Math.pow(1-t,3), easeIn=t=>t*t*t;
+  function seamBolt(width,life){
+    const p=new Path2D(); p.moveTo(seam[0][0],seam[0][1]);
+    for(let i=1;i<seam.length;i++) p.lineTo(seam[i][0],seam[i][1]);
+    if(bolts.length>=40) bolts.shift();
+    bolts.push({tiers:[[width,p]],life:0,max:life,col:HOT,flick:Math.random()*10});
+  }
+  function thunder(x,y){
+    surgeT0=performance.now(); shutFired=false;
+    bolts.length=0;
+    seam=jag(x+(Math.random()-.5)*W*.12,-40,x+(Math.random()-.5)*W*.12,H+40,.09);
+    seam.forEach(p=>p.push(Math.random()-.5));           // per-point wobble for a ragged tear
+    seamMax=Math.max(x,W-x)+W*.12;
+    seamBolt(4.5,.9);
+    bolt(...hammerPoint(.3),x,y,{width:4,depth:3,life:.8,col:HOT});
+    for(let i=0;i<3;i++) bolt(...hammerPoint(.8),x,y,{width:2,depth:2,life:.6});
+    lightUp(x,y,1.5); shake=16; stormNext=performance.now()+450;
+  }
+  function tearWidth(now){          // half-width of the tear, px
+    const s=(now-surgeT0)/1000;
+    if(!seam||s<0) return 0;
+    if(s<.08) return 0;                                            // the crack flashes first
+    if(s<T_IN) return easeOut((s-.08)/(T_IN-.08))*seamMax;
+    if(s<T_IN+T_HOLD) return seamMax;
+    if(s<T_IN+T_HOLD+T_OUT) return (1-easeIn((s-T_IN-T_HOLD)/T_OUT))*seamMax;
+    if(!shutFired){ shutFired=true; seamBolt(3.5,.5); lightUp(seam[seam.length>>1][0],H*.5,.9); shake=Math.max(shake,9); }
+    return 0;
+  }
+  function tearPath(c,d){
+    c.beginPath();
+    for(let i=0;i<seam.length;i++){ const p=seam[i]; c.lineTo(p[0]-d-p[2]*Math.min(d,60),p[1]); }
+    for(let i=seam.length-1;i>=0;i--){ const p=seam[i]; c.lineTo(p[0]+d+p[2]*Math.min(d,60),p[1]); }
+    c.closePath();
+  }
+  function tearEdges(d,a){          // glowing lightning lips on both sides of the tear
+    ctx.globalCompositeOperation='lighter'; ctx.lineJoin='round';
+    for(const side of [-1,1]){
+      const p=new Path2D();
+      seam.forEach((q,i)=>{ const x=q[0]+side*(d+q[2]*Math.min(d,60)); i?p.lineTo(x,q[1]):p.moveTo(x,q[1]); });
+      ctx.strokeStyle=rgb(BLUE,.12*a); ctx.lineWidth=22; ctx.stroke(p);
+      ctx.strokeStyle=rgb(BLUE,.35*a); ctx.lineWidth=6; ctx.stroke(p);
+      ctx.strokeStyle=rgb(HOT,.9*a); ctx.lineWidth=1.6; ctx.stroke(p);
+    }
+    ctx.globalCompositeOperation='source-over';
+  }
+
+  let lastT=performance.now(), skyNext=performance.now()+1000, hammerNext=performance.now()+1500, crackleNext=0;
+  const t0=performance.now();
+  function draw(now){
+    now=now||performance.now();
+    const dt=Math.min((now-lastT)/1000,.05); lastT=now;
+    const w=W,h=H, t=now-t0;
+    smooth.x+=(mouse.x-smooth.x)*0.13;
+    smooth.y+=(mouse.y-smooth.y)*0.13;
+
+    trail.unshift({x:smooth.x,y:smooth.y});
+    if(trail.length>TRAIL_LENGTH) trail.length=TRAIL_LENGTH;
+
+    for(let i=flashes.length-1;i>=0;i--) if(now>=flashes[i][0]){ flash=Math.max(flash,flashes[i][1]); flashes.splice(i,1); }
+    flash*=Math.exp(-dt*7);
+    const TW=tearWidth(now), SA=seam?TW/seamMax:0;
+
+    // ---- cap.jpg, Thor style: cold grade, storm mist, lightning-lit, glowing eyes ----
+    ctx.globalCompositeOperation='source-over';
+    ctx.clearRect(0,0,w,h);
+    ctx.drawImage(capLayer,0,0,w,h);
+    const mx=(t*.012)%w, mh=h*.62;
+    ctx.globalAlpha=Math.min(1,.55+flash*.4);
+    ctx.globalCompositeOperation='screen';
+    ctx.drawImage(mist,-mx,0,w,mh); ctx.drawImage(mist,w-mx,0,w,mh);
+    ctx.globalAlpha=1;
+    if(flash>.01){
+      ctx.globalCompositeOperation='lighter';
+      ctx.globalAlpha=Math.min(1,flash*.55);
+      ctx.drawImage(capLit,0,0,w,h);
+      ctx.globalAlpha=1;
+      const R=Math.max(w,h)*.55;
+      const g=ctx.createRadialGradient(flashX,flashY,0,flashX,flashY,R);
+      g.addColorStop(0,rgb(BLUE,.5*flash)); g.addColorStop(.35,rgb(BLUE,.14*flash)); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+    }
+    ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='rgba(0,0,0,0.3)';
+    ctx.fillRect(0,0,w,h);
+
+    // ---- One Piece reveal of the back photo ----
+    offc.clearRect(0,0,w,h);
+    offc.globalCompositeOperation='source-over';
+    for(let i=0;i<trail.length;i++){
+      const tt=1-i/trail.length;
+      const r=HEAD_RADIUS*(0.25+0.75*tt);
+      const alpha=Math.pow(tt,1.5);
+      offc.beginPath();
+      offc.arc(trail[i].x,trail[i].y,r,0,Math.PI*2);
+      offc.fillStyle='rgba(0,0,0,'+alpha+')';
+      offc.fill();
+    }
+    if(TW>0){ tearPath(offc,TW); offc.fillStyle='#000'; offc.fill(); }
+    offc.globalCompositeOperation='source-in';
+    offc.drawImage(steveLayer,0,0,w,h);
+    offc.globalCompositeOperation='source-atop';
+    offc.fillStyle=OVERLAY;
+    offc.fillRect(0,0,w,h);
+
+    ctx.drawImage(off,0,0,w,h);
+
+    if(trail.length){
+      const head=trail[0];
+      const glow=ctx.createRadialGradient(head.x,head.y,0,head.x,head.y,HEAD_RADIUS*1.45);
+      glow.addColorStop(0,'rgba(225,255,235,0.30)');
+      glow.addColorStop(0.45,'rgba(80,230,130,0.14)');
+      glow.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.beginPath();
+      ctx.arc(head.x,head.y,HEAD_RADIUS*1.45,0,Math.PI*2);
+      ctx.fillStyle=glow; ctx.fill();
+    }
+
+    if(TW>0&&SA<.999) tearEdges(TW,1);
+    drawRain(dt,SA);
+
+    if(!reduced){
+      // blue current crawling over Mjolnir
+      if(now>crackleNext){
+        crackleNext=now+60+Math.random()*60;
+        const [x1,y1]=hammerPoint(1.1),[x2,y2]=hammerPoint(1.1);
+        bolt(x1,y1,x2,y2,{width:1,depth:0,life:.12,rough:.45});
+      }
+      // Thor-style heavy strike from the top about every second
+      if(now>skyNext){
+        skyNext=now+850+Math.random()*350;
+        const [x,y]=sidePoint();
+        bolt(x+(Math.random()-.5)*w*.25,-30,x,y,{width:2.4,depth:3,life:.55});
+
+      }
+      // Mjolnir answers with its own bolt into the sky
+      if(now>hammerNext){
+        hammerNext=now+1300+Math.random()*900;
+        const [hx,hy]=hammerPoint(.6);
+        bolt(hx,hy,hx+(Math.random()-.6)*w*.35,-20,{width:2.6,depth:3,life:.55});
+
+      }
+      // the storm keeps breaking while the back photo is shown
+      if(SA>.5 && now>stormNext){
+        stormNext=now+260+Math.random()*300;
+        const x=w*(.05+Math.random()*.9), y=h*(.4+Math.random()*.5);
+        bolt(x+(Math.random()-.5)*w*.3,-30,x,y,{width:2.3,depth:3,life:.5,col:Math.random()<.5?BLUE:GREEN});
+
+      }
+    }
+
+    drawDust(now,dt);
+    drawBolts(dt);
+    shake*=Math.exp(-dt*6);
+    canvas.style.transform=shake>.2?'translate('+((Math.random()-.5)*shake)+'px,'+((Math.random()-.5)*shake)+'px) scale(1.02)':'scale(1.02)';
+
+    requestAnimationFrame(draw);
+  }
+
+  let loaded=0;
+  const onLoad=function(){
+    if(++loaded===2){ buildMist(); resize(); window.addEventListener('resize',resize); requestAnimationFrame(draw); }
+  };
+  bottom.onload=onLoad; top.onload=onLoad;
+})();
+</script>
+</body>
+</html>
